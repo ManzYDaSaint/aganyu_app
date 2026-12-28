@@ -16,7 +16,19 @@
         "foregroundImage": "./assets/images/icons/icon-512.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.nyangaziesteam.aganyuseeker"
+      "package": "com.nyangaziesteam.aganyuseeker",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "aganyu.com", "pathPrefix": "/job" },
+            { "scheme": "https", "host": "aganyu.com", "pathPrefix": "/opportunity" },
+            { "scheme": "https", "host": "aganyu.com", "pathPrefix": "/application" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "bundler": "metro",
