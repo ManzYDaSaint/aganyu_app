@@ -13,10 +13,14 @@ export interface ExperienceItem {
 
 export interface EducationItem {
   id?: string;
-  degree: string;
+  certificate?: string;
+  degree?: string;
   institution: string;
   fieldOfStudy?: string;
-  startYear: string;
+  startDate?: string;
+  endDate?: string;
+  current?: boolean;
+  startYear?: string;
   endYear?: string;
 }
 
@@ -30,7 +34,7 @@ export interface SeekerProfile {
   employment_type?: string;
   avatar_url?: string;
   bio?: string;
-  qualification?: string; 
+  education_level?: string;
   skills: string[];
   experience: ExperienceItem[];
   experience_years?: number;

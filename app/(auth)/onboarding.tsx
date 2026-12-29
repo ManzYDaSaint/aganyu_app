@@ -131,7 +131,7 @@ export default function OnboardingScreen() {
       location: location.trim(),
       phone: phone.trim(),
       bio: bio.trim() || undefined,
-      qualification: qualification.trim(),
+      education_level: qualification.trim(),
       seniority_level: seniority,
       employment_type: employment,
       salary_expectation: salaryExpectation.trim() || undefined,
@@ -236,10 +236,10 @@ export default function OnboardingScreen() {
                 Education
               </Text>
               <Text className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                Select your highest qualification and optionally add your academic history.
+                Select your education level and optionally add your academic history.
               </Text>
               <Text className="text-xs font-semibold text-slate-500 mb-2">
-                Highest Qualification
+                Education Level
               </Text>
               <View className="flex-row flex-wrap gap-2 mb-6">
                 {QUALIFICATIONS.map((qual) => (

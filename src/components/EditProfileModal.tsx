@@ -72,10 +72,10 @@ export function EditProfileModal({
       setSkills(profile.skills ?? []);
 
       const firstEdu = profile.education?.[0];
-      setEduDegree(firstEdu?.degree ?? profile.qualification ?? "");
+      setEduDegree(firstEdu?.certificate ?? firstEdu?.degree ?? "");
       setEduInstitution(firstEdu?.institution ?? "");
-      setEduStart(firstEdu?.startYear ?? "");
-      setEduEnd(firstEdu?.endYear ?? "");
+      setEduStart(firstEdu?.startDate ?? firstEdu?.startYear ?? "");
+      setEduEnd(firstEdu?.endDate ?? firstEdu?.endYear ?? "");
 
       const firstExp = profile.experience?.[0];
       setExpRole(firstExp?.title ?? "");
@@ -101,8 +101,11 @@ export function EditProfileModal({
     const education: EducationItem[] = eduDegree.trim()
       ? [
           {
+            certificate: eduDegree.trim(),
             degree: eduDegree.trim(),
             institution: eduInstitution.trim(),
+            startDate: eduStart.trim() || undefined,
+            endDate: eduEnd.trim() || undefined,
             startYear: eduStart.trim(),
             endYear: eduEnd.trim() || undefined,
           },
@@ -127,7 +130,7 @@ export function EditProfileModal({
       salary_expectation: salaryExpectation.trim(),
       seniority_level: seniorityLevel,
       employment_type: employmentType,
-      qualification: eduDegree.trim(),
+      education_level: profile?.education_level,
       bio: bio.trim(),
       education,
       experience,

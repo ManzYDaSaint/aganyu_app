@@ -30,10 +30,10 @@ export function calculateProfileStrength(
     missing.push("Write a short professional bio (+15%)");
   }
 
-  if (profile.qualification) {
+  if (profile.education_level) {
     score += 15;
   } else {
-    missing.push("Add your primary domain or qualification (+15%)");
+    missing.push("Add your education level (+15%)");
   }
 
   if (profile.skills && profile.skills.length >= 3) {

@@ -31,9 +31,11 @@ const asyncStoragePersister = createAsyncStoragePersister({
 
 function RootNavigator() {
   const { session, isLoading, isEmployerBlocked, signOut } = useAuth();
-  const { data: profile, isLoading: isProfileLoading } = useSeekerProfile(
-    !!session && !isEmployerBlocked
-  );
+  const {
+    data: profile,
+    isLoading: isProfileLoading,
+    isError: isProfileError,
+  } = useSeekerProfile(!!session && !isEmployerBlocked);
   const segments = useSegments();
   const router = useRouter();
   const { showToast } = useToast();
@@ -80,9 +82,12 @@ function RootNavigator() {
     const onOnboardingScreen =
       segments[0] === "(auth)" && segments[1] === "onboarding";
 
-    if (!session && !inAuthGroup) {
-      router.replace("/(auth)/login");
-    } else if (session) {
+    if (!session) {
+      queryClient.clear();
+      if (!inAuthGroup) {
+        router.replace("/(auth)/login");
+      }
+    } else {
       import("../src/services/pushNotifications").then(
         ({ registerForPushNotificationsAsync }) => {
           registerForPushNotificationsAsync().catch(() => {});
@@ -93,10 +98,25 @@ function RootNavigator() {
         apiFetch("/api/app/heartbeat", { method: "POST" }).catch(() => {});
       });
 
+      if (isProfileError || !profile) {
+        if (inAuthGroup) {
+          router.replace("/(tabs)");
+        }
+        return;
+      }
+
+      const hasEducationQualification =
+        profile.education.some((edu) =>
+          Boolean(
+            edu.certificate?.trim() ||
+              edu.degree?.trim() ||
+              (edu as any).qualification?.trim()
+          )
+        ) || Boolean(profile.education_level?.trim());
+
       const needsOnboarding =
-        !profile ||
         !profile.location?.trim() ||
-        !profile.qualification?.trim() ||
+        !hasEducationQualification ||
         profile.skills.length === 0;
 
       if (needsOnboarding) {
@@ -112,6 +132,7 @@ function RootNavigator() {
     isLoading,
     isEmployerBlocked,
     isProfileLoading,
+    isProfileError,
     profile,
     segments,
     router,
@@ -138,11 +159,11 @@ function RootNavigator() {
       <View className="flex-1 items-center justify-center bg-surface-light dark:bg-surface-dark px-6">
         <ShieldAlert size={48} color="#e11d48" />
         <Text className="text-xl font-bold text-slate-900 dark:text-white mt-4 text-center">
-          Employer Account Detected
+          Job Seeker Account Required
         </Text>
         <Text className="text-sm text-slate-600 dark:text-slate-300 mt-2 text-center leading-6">
           This mobile app is exclusively for Job Seekers. Please use the Aganyu
-          Web Dashboard to manage your employer account and job postings.
+          Web Dashboard to manage Employer or Admin accounts.
         </Text>
         <TouchableOpacity
           onPress={signOut}

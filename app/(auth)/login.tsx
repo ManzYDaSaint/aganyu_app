@@ -1,22 +1,25 @@
+import { Link } from "expo-router";
+import { Eye, EyeOff, KeyRound, Lock, Mail } from "lucide-react-native";
 import { useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Image,
+  Text,
+  TextInput,
+  TouchableOpacity,
   useColorScheme,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Link } from "expo-router";
 import { supabase } from "../../src/lib/supabase";
-import { Mail, Lock, KeyRound, Eye, EyeOff } from "lucide-react-native";
+import { apiFetch } from "../../src/lib/api";
+import type { SeekerMe } from "../../src/context/AuthContext";
 
 export default function LoginScreen() {
+  const colorScheme = useColorScheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -34,6 +37,24 @@ export default function LoginScreen() {
     });
     if (pwErr) {
       setError(pwErr.message);
+      setLoading(false);
+      return;
+    }
+
+    // Verify user is a Job Seeker before proceeding
+    try {
+      const me = await apiFetch<SeekerMe>("/api/me");
+      if ((me.role ?? "").toUpperCase() !== "JOB_SEEKER") {
+        await supabase.auth.signOut();
+        setError(
+          "This mobile app is exclusively for Job Seekers. Please use the Aganyu Web Dashboard for Employer or Admin accounts."
+        );
+        setLoading(false);
+        return;
+      }
+    } catch {
+      await supabase.auth.signOut();
+      setError("Could not verify your account role. Please try again.");
       setLoading(false);
       return;
     }
@@ -74,10 +95,14 @@ export default function LoginScreen() {
           className="px-6 py-10"
         >
           <View className="items-center mb-8">
-            <View className="bg-slate-900 dark:bg-transparent rounded-2xl p-2.5 mb-3">
+            <View className="p-2.5 mb-3">
               <Image
-                source={require("../../assets/images/logo.png")}
-                className="h-12 w-12"
+                source={
+                  colorScheme === "dark"
+                    ? require("../../assets/images/logo.png")
+                    : require("../../assets/images/logob.png")
+                }
+                className="h-14 w-14"
                 resizeMode="contain"
               />
             </View>
@@ -132,11 +157,12 @@ export default function LoginScreen() {
                   )}
                 </TouchableOpacity>
               </View>
-              <Link
-                href="/(auth)/forgot-password"
-                className="self-end text-sm text-brand-primary dark:text-brand-primary-dark font-semibold"
-              >
-                Forgot password?
+              <Link href="/(auth)/forgot-password" asChild>
+                <TouchableOpacity className="self-end">
+                  <Text className="text-md text-brand-primary dark:text-brand-primary-dark font-semibold">
+                    Forgot password?
+                  </Text>
+                </TouchableOpacity>
               </Link>
               <TouchableOpacity
                 onPress={handlePasswordAndSendOtp}
@@ -190,14 +216,15 @@ export default function LoginScreen() {
           )}
 
           <View className="flex-row justify-center mt-8">
-            <Text className="text-slate-500 dark:text-slate-400 text-sm">
+            <Text className="text-slate-500 dark:text-slate-400 text-md">
               Don&apos;t have an account?{" "}
             </Text>
-            <Link
-              href="/(auth)/register"
-              className="text-brand-primary dark:text-brand-primary-dark font-semibold text-sm"
-            >
-              Create Account
+            <Link href="/(auth)/register" asChild>
+              <TouchableOpacity>
+                <Text className="text-brand-primary dark:text-brand-primary-dark font-semibold text-md">
+                  Create Account
+                </Text>
+              </TouchableOpacity>
             </Link>
           </View>
         </ScrollView>

@@ -97,7 +97,7 @@ export default function ProfileScreen() {
     const name = profile?.full_name ?? me?.profile?.full_name ?? "Aganyu Seeker";
     const profileUrl = `https://aganyu.com/seekers/${profile?.id ?? me?.id ?? ""}`;
     const details = [
-      `${name}${profile?.qualification ? ` — ${profile.qualification}` : ""}`,
+      `${name}${profile?.education_level ? ` — ${profile.education_level}` : ""}`,
       profile?.location ? `📍 ${profile.location}` : null,
       profile?.experience_years ? `💼 ${profile.experience_years} yrs experience` : null,
       profile?.bio ? `\nAbout:\n${profile.bio}` : null,
@@ -177,7 +177,7 @@ export default function ProfileScreen() {
             {profile?.full_name ?? me?.profile?.full_name ?? "Aganyu Seeker"}
           </Text>
           <Text className="text-sm text-slate-500 dark:text-slate-400 text-center mt-1 px-4 leading-5">
-            {profile?.qualification ?? "Add your domain / qualification"}
+            {profile?.education_level ?? "Add your education level"}
           </Text>
           {profile?.location && (
             <View className="flex-row items-center justify-center mt-1">

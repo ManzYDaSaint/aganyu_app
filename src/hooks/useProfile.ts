@@ -17,7 +17,8 @@ function normalizeProfile(raw: Record<string, any>): SeekerProfile {
     seniority_level: raw.seniority_level ?? raw.seniorityLevel ?? "",
     employment_type: raw.employment_type ?? raw.employmentType ?? "",
     bio: raw.bio ?? raw.summary ?? raw.professional_summary ?? "",
-    qualification: raw.qualification ?? raw.domain ?? "",
+    education_level:
+      raw.education_level ?? raw.educationLevel ?? raw.qualification ?? raw.domain ?? "",
     avatar_url: raw.avatar_url ?? raw.avatarUrl ?? undefined,
     skills: Array.isArray(raw.skills) ? raw.skills : [],
     experience: Array.isArray(raw.experience) ? raw.experience : [],
@@ -32,9 +33,11 @@ export function useSeekerProfile(enabled = true) {
     enabled,
     queryFn: async () => {
       let apiData: Record<string, any> = {};
+      let apiOk = false;
       try {
         const res = await apiFetch<Record<string, any>>("/api/profile");
         apiData = res?.profile ?? res?.seeker ?? res ?? {};
+        apiOk = true;
       } catch {
         // Fallback handled below
       }
@@ -47,7 +50,10 @@ export function useSeekerProfile(enabled = true) {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) return normalized;
+      if (!user) {
+        if (!apiOk) throw new Error("Failed to load profile");
+        return normalized;
+      }
 
       const { data: sbRow } = await supabase
         .from("job_seekers")
@@ -55,7 +61,18 @@ export function useSeekerProfile(enabled = true) {
         .eq("id", user.id)
         .maybeSingle();
 
-      return normalizeProfile({ ...apiData, ...(sbRow ?? {}) });
+      if (!apiOk && !sbRow) {
+        throw new Error("Failed to load profile");
+      }
+
+      const cleanedApiData: Record<string, any> = {};
+      for (const [k, v] of Object.entries(apiData)) {
+        if (v !== null && v !== undefined && v !== "") {
+          cleanedApiData[k] = v;
+        }
+      }
+
+      return normalizeProfile({ ...(sbRow ?? {}), ...cleanedApiData });
     },
   });
 }

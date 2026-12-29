@@ -45,7 +45,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshMe = async () => {
     try {
       const data = await apiFetch<SeekerMe>("/api/me");
-      if (data.role !== "JOB_SEEKER") {
+      const role = (data.role ?? "").toUpperCase();
+      if (role !== "JOB_SEEKER") {
         setIsEmployerBlocked(true);
         setMe(null);
       } else {
