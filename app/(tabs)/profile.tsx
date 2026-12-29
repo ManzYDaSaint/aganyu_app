@@ -1,20 +1,5 @@
-import { useRef, useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Alert,
-  Switch,
-  Share,
-  useColorScheme,
-  Modal,
-  Pressable,
-} from "react-native";
-import { ProfileSkeleton } from "../../src/components/Skeleton";
-import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
 import {
   BarChart3,
   Bell,
@@ -30,21 +15,36 @@ import {
   Settings,
   Share2,
 } from "lucide-react-native";
-import { useAuth } from "../../src/context/AuthContext";
+import { useRef, useState } from "react";
 import {
-  useSeekerProfile,
-  useUpdateSeekerProfile,
-  useUploadAvatar,
-} from "../../src/hooks/useProfile";
+  Alert,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  Share,
+  Switch,
+  Text,
+  TouchableOpacity,
+  useColorScheme,
+  View,
+} from "react-native";
+import { CertificateCenter } from "../../src/components/CertificateCenter";
+import { EditProfileModal } from "../../src/components/EditProfileModal";
+import { ProfileStrengthCard } from "../../src/components/ProfileStrengthCard";
+import { ProfileSkeleton } from "../../src/components/Skeleton";
+import { VisibilitySwitcher } from "../../src/components/VisibilitySwitcher";
+import { useAuth } from "../../src/context/AuthContext";
 import {
   usePushAlertPreference,
   useSeekerAnalytics,
   useSubscription,
 } from "../../src/hooks/usePremium";
-import { ProfileStrengthCard } from "../../src/components/ProfileStrengthCard";
-import { VisibilitySwitcher } from "../../src/components/VisibilitySwitcher";
-import { CertificateCenter } from "../../src/components/CertificateCenter";
-import { EditProfileModal } from "../../src/components/EditProfileModal";
+import {
+  useSeekerProfile,
+  useUpdateSeekerProfile,
+  useUploadAvatar,
+} from "../../src/hooks/useProfile";
 import { VisibilityMode } from "../../src/types/profile";
 
 export default function ProfileScreen() {
@@ -177,7 +177,7 @@ export default function ProfileScreen() {
             {profile?.full_name ?? me?.profile?.full_name ?? "Aganyu Seeker"}
           </Text>
           <Text className="text-sm text-slate-500 dark:text-slate-400 text-center mt-1 px-4 leading-5">
-            {profile?.education_level ?? "Add your education level"}
+            {profile?.education?.[0]?.certificate ?? "Add your education qualification"}
           </Text>
           {profile?.location && (
             <View className="flex-row items-center justify-center mt-1">

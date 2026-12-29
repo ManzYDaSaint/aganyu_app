@@ -43,7 +43,22 @@ export function useSeekerProfile(enabled = true) {
       }
 
       const normalized = normalizeProfile(apiData);
-      if (normalized.full_name && normalized.bio) {
+      const hasEducation =
+        normalized.education.some((edu) =>
+          Boolean(
+            edu.certificate?.trim() ||
+              edu.degree?.trim() ||
+              (edu as any).qualification?.trim()
+          )
+        ) || Boolean(normalized.education_level?.trim());
+
+      if (
+        normalized.full_name &&
+        normalized.bio &&
+        normalized.location?.trim() &&
+        hasEducation &&
+        normalized.skills.length > 0
+      ) {
         return normalized;
       }
 
@@ -67,9 +82,10 @@ export function useSeekerProfile(enabled = true) {
 
       const cleanedApiData: Record<string, any> = {};
       for (const [k, v] of Object.entries(apiData)) {
-        if (v !== null && v !== undefined && v !== "") {
-          cleanedApiData[k] = v;
-        }
+        if (v === null || v === undefined) continue;
+        if (typeof v === "string" && v.trim() === "") continue;
+        if (Array.isArray(v) && v.length === 0) continue;
+        cleanedApiData[k] = v;
       }
 
       return normalizeProfile({ ...(sbRow ?? {}), ...cleanedApiData });

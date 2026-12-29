@@ -74,11 +74,9 @@ export default function HomeScreen() {
 
   const apiRecs = recData?.recommendations ?? [];
   const allJobs = jobsData?.jobs ?? [];
-  const suggested = (
-    apiRecs.length > 0
-      ? apiRecs
-      : allJobs.map((job) => ({ job, matchScore: job.matchScore }))
-  ).filter((item) => Boolean(item?.job?.id) && matchesQuery(item.job));
+  const suggested = apiRecs.filter(
+    (item) => Boolean(item?.job?.id) && matchesQuery(item.job)
+  );
   const recentJobs = allJobs.slice(0, 5);
 
   const now = new Date();

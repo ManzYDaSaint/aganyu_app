@@ -31,7 +31,7 @@ export default function LoginScreen() {
   const handlePasswordAndSendOtp = async () => {
     setError(null);
     setLoading(true);
-    const { error: pwErr } = await supabase.auth.signInWithPassword({
+    const { data: pwData, error: pwErr } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
@@ -53,10 +53,21 @@ export default function LoginScreen() {
         return;
       }
     } catch {
-      await supabase.auth.signOut();
-      setError("Could not verify your account role. Please try again.");
-      setLoading(false);
-      return;
+      const userId = pwData.user?.id;
+      const { data: seekerRow } = userId
+        ? await supabase
+            .from("job_seekers")
+            .select("id")
+            .eq("id", userId)
+            .maybeSingle()
+        : { data: null };
+
+      if (!seekerRow) {
+        await supabase.auth.signOut();
+        setError("Could not verify your account role. Please try again.");
+        setLoading(false);
+        return;
+      }
     }
 
     // Send Email OTP as MFA confirmation
